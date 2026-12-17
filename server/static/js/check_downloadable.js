@@ -88,13 +88,14 @@ async function download_tube(index, video_idx, file_size, type, socket_id) {
     document.getElementById('overlay')?.classList.remove('hidden');
     document.querySelector('.loading')?.removeAttribute('hidden');
 
+    // 서버 재시작 등으로 재연결되면 socket.id가 바뀌므로, 목록 렌더링 시점이 아닌 요청 시점의 id를 사용
     const payload = {
         index,
         video_idx,
         url: youtube_url,
         type,
         file_size,
-        socket_id
+        socket_id: window.socket?.id || socket_id
     };
 
     try {

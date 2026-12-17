@@ -30,9 +30,9 @@ def search_youtube():
 
     try:
         # 1. 캐시 먼저 조회
-        cached_videos = load_from_cache(query)
-        if cached_videos:
-            return jsonify({'code': 200, 'videos': cached_videos}), 200
+        # cached_videos = load_from_cache(query)
+        # if cached_videos:
+        #     return jsonify({'code': 200, 'videos': cached_videos}), 200
 
         # 2. API 사용 또는 yt-dlp fallback
         videos = None

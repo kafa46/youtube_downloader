@@ -25,14 +25,20 @@ def fetch_youtube_api(query: str) -> list[dict] | None:
 
         result = []
         for item in data.get('items', []):
+            vid = item.get('id', {}).get('videoId')
+            if not vid:
+                # 검색 결과에 영상이 아닌 항목이 섞이면 건너뛴다.
+                continue
+            snippet = item.get('snippet') or {}
+            thumbs = (snippet.get('thumbnails') or {}).get('medium') or {}
             result.append({
-                'title': item['snippet']['title'],
-                'video_id': item['id']['videoId'],
-                'url': f"https://www.youtube.com/watch?v={item['id']['videoId']}",
+                'title': snippet.get('title', ''),
+                'video_id': vid,
+                'url': f"https://www.youtube.com/watch?v={vid}",
                 'duration': "00:00",  # 🔧 나중에 videos.list로 업그레이드 예정
-                'thumbnail': item['snippet']['thumbnails']['medium']['url'],
-                'channelTitle': item['snippet'].get('channelTitle', '알 수 없음'),
-                'publishedAt': item['snippet'].get('publishedAt', None)
+                'thumbnail': thumbs.get('url', ''),
+                'channelTitle': snippet.get('channelTitle', '알 수 없음'),
+                'publishedAt': snippet.get('publishedAt', None)
             })
         return result
 

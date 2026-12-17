@@ -21,10 +21,12 @@ def load_from_cache(query):
         if not all_records:
             return None
 
-        similarities = [
-            (compute_similarity(query, rec.query), rec)
-            for rec in all_records
-        ]
+        similarities = []
+        for rec in all_records:
+            rec_query = getattr(rec, "query_string", None)
+            if not rec_query:
+                continue
+            similarities.append((compute_similarity(query, rec_query), rec))
         similarities.sort(reverse=True, key=lambda x: x[0])
 
         best_match, best_record = similarities[0]

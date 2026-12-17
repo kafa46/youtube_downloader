@@ -20,6 +20,23 @@
 - Back-end: flask, yt-dlp, shell scripting
 - Network: nginx, uwsgi
 
+## YouTube extraction setup
+
+- Python 3.11 or later is required: recent yt-dlp and yt-dlp-ejs releases do not
+  support Python 3.10. Production uses `venv313` (Python 3.13).
+  Create it with `python3.13 -m venv venv313` and install the dependencies with
+  `venv313/bin/python -m pip install -r requirements.txt`.
+  The `yt-dlp[default]` dependency includes the matching EJS challenge solver.
+- Install the Deno runtime (tested with 2.9.9) as `venv313/bin/deno`, alongside the
+  Python executable. Both the Python API and subprocess calls use this path.
+  See the [official EJS setup guide](https://github.com/yt-dlp/yt-dlp/wiki/EJS).
+- `scripts/update_ytdlp.sh` runs from cron every day at 02:30. It upgrades yt-dlp,
+  checks it with test videos, rolls back on failure, and reloads the Gunicorn
+  workers (HUP). The log is `/var/log/tube-downloader/ytdlp-update.log`.
+- Video links containing `list=` are processed as a single video. API calls use
+  `noplaylist=True`; CLI calls use `--no-playlist`.
+- Reload the Gunicorn workers after changing the code or dependencies.
+
 ## History
 
 |Date|Topic|Description|

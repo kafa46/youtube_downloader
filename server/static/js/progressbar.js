@@ -26,13 +26,16 @@
 
 import { showAlertModal } from "/static/js/utils/showAlertModal.js";
 
-// 소켓 ID 저장
+// 소켓 ID 저장 (재연결 시 id가 바뀌므로 기존 div를 재사용하여 최신 id로 갱신)
 socket.on("connect", () => {
-    const socketIdDiv = document.createElement("div");
-    socketIdDiv.id = "socket-id";
-    socketIdDiv.hidden = true;
+    let socketIdDiv = document.getElementById("socket-id");
+    if (!socketIdDiv) {
+        socketIdDiv = document.createElement("div");
+        socketIdDiv.id = "socket-id";
+        socketIdDiv.hidden = true;
+        document.body.appendChild(socketIdDiv);
+    }
     socketIdDiv.textContent = `${socket.id}`;
-    document.body.appendChild(socketIdDiv);
 });
 
 // DOM 요소 참조
@@ -72,10 +75,9 @@ window.socket.on("yt_status", (data) => {
 // 다운로드 완료 이벤트 수신
 socket.on("complete", (data) => {
     if (data.status === "completed") {
-        const requestUrl = `/download/request_file?file=${data.file_name}`;
-        downloadBtn.href = requestUrl;
-        // downloadBtn.hidden = false;
-        downloadBtn.click();
+        const requestUrl = `/download/request_file?file=${encodeURIComponent(data.file_name)}`;
+        // 숨김 앵커 대신 직접 이동 (hidden 요소 click은 브라우저에 따라 무시될 수 있음)
+        window.location.href = requestUrl;
 
         progressBar.innerText = "다운로드 완료!";
         progressBar.classList.remove("bg-danger");

@@ -27,12 +27,32 @@
 '''
 
 import os
+import subprocess
+import sys
+from pathlib import Path
 from pprint import pprint
 from yt_dlp import YoutubeDL
 
+# Use the same environment and runtime for Python API and CLI calls.
+DENO_PATH = str(Path(sys.executable).parent / 'deno')
+YTDLP_COMMAND = [sys.executable, '-m', 'yt_dlp']
+YTDLP_ARGS = ['--no-playlist', '--js-runtimes', f'deno:{DENO_PATH}']
+
+
+def ytdlp_options():
+    return {'noplaylist': True, 'js_runtimes': {'deno': {'path': DENO_PATH}}}
+
+
+def _format_lines(url):
+    result = subprocess.run(
+        [*YTDLP_COMMAND, *YTDLP_ARGS, '-F', '--', url],
+        capture_output=True, text=True, check=True,
+    )
+    return result.stdout.splitlines()
+
 def get_yt_info(url: str) -> dict:
     '''Extract YouTube information'''
-    ydl = YoutubeDL()
+    ydl = YoutubeDL(ytdlp_options())
     info_dic = ydl.extract_info(url, download=False)
     title = info_dic.get('title')
     thumbnail = info_dic.get('thumbnail')
@@ -45,8 +65,7 @@ def get_audio_format_only(url: str) -> dict:
     yt-dlp -F 출력에서 audio(m4a) 포맷 중 하나(보통 가장 작은 용량)를 골라 반환
     반환 예: {'id': '140-0', 'type': 'm4a', 'resolution': '해당없음', 'size_mb': 23.53}
     """
-    cmd = f'yt-dlp -F {url}'
-    lines = os.popen(cmd).read().splitlines()
+    lines = _format_lines(url)
 
     best = {}
     min_size = float('inf')
@@ -99,8 +118,7 @@ def get_all_format(url: str) -> list:
     """
     yt-dlp를 이용하여 다운로드 가능한 mp4/m4a 포맷 정보 추출
     """
-    cmd = f'yt-dlp -F {url}'
-    terminal_output = os.popen(cmd).readlines()
+    terminal_output = _format_lines(url)
 
     download_info = []
 
@@ -196,8 +214,10 @@ def get_downloadable_list(url: str, ) -> dict:
 
 def download_mp3(url: str, filename:str, save_path:str = './') -> None:
     # Reference: https://blog.amaorche.com/142
-    result = os.system(
-        f'yt-dlp --extract-audio --audio-format mp3 -o "./download/%(title)s.%(ext)s" {url}'
+    subprocess.run(
+        [*YTDLP_COMMAND, *YTDLP_ARGS, '--extract-audio', '--audio-format', 'mp3',
+         '-o', './download/%(title)s.%(ext)s', '--', url],
+        check=True,
     )
 
 
@@ -206,4 +226,3 @@ if __name__=='__main__':
     get_yt_info(url)
     # download_mp3(url, 'test')
     # get_all_format(url)
-
